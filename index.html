@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#174b3a">
+<title>Alice's Christmas Carol Practice</title>
+<style>
+:root{--green:#174b3a;--red:#a33b32;--cream:#fffaf0;--gold:#d5a84b;--ink:#26332d;--muted:#66736b}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f0e7;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:24px 16px 20px;text-align:center}
+header .eyebrow{font-size:12px;letter-spacing:2px;opacity:.85}
+h1{font-size:clamp(24px,6vw,36px);margin:8px 0}
+header p{margin:0;color:#e8eee9}
+main{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+.panel,.practice-card{background:white;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 3px 14px #1b392010}
+h2{font-size:19px;margin:0 0 12px;color:var(--green)}
+label{font-weight:650;font-size:14px}
+select,button{font:inherit}
+select{width:100%;padding:12px;border:1px solid #aebbb2;border-radius:11px;background-color:#fff!important;color:#26332d!important;margin:7px 0 13px;appearance:auto;color-scheme:light}
+select option{background:#fff!important;color:#26332d!important}
+select:focus{outline:2px solid #d5a84b;outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{border:0;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.primary{background:var(--green);color:white}
+.secondary{background:#e9f0eb;color:var(--green)}
+.warm{background:#fff0d1;color:#704c0d}
+.danger{background:#f8e8e5;color:#91382f}
+.mode-note{font-size:13px;color:var(--muted);line-height:1.5;margin:0}
+.progress{height:8px;background:#e8ece8;border-radius:10px;overflow:hidden;margin:12px 0 5px}
+.progress>div{height:100%;background:var(--gold);width:0%;transition:width .2s}
+.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}
+.practice-card{text-align:center;padding:24px 18px}
+.scene-tag{color:var(--red);font-weight:800;letter-spacing:.5px;font-size:13px}
+.speaker{font-size:20px;font-weight:800;margin:10px 0;color:var(--green)}
+.turn{display:inline-block;background:#fff0d1;color:#704c0d;border-radius:30px;padding:6px 13px;font-size:13px;font-weight:800;margin:4px 0 12px}
+.line{font-size:clamp(21px,5vw,29px);line-height:1.45;font-weight:650;margin:8px auto 18px;max-width:680px}
+.stage{font-size:13px;line-height:1.5;color:var(--muted);background:#f6f7f4;border-radius:10px;padding:10px;text-align:left;margin-top:14px}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.controls button{min-height:48px}
+.status{text-align:center;font-size:13px;color:var(--muted);min-height:22px;margin-top:10px}
+.all-badge{background:#fbe9e5;color:#96382f}
+.line-list{display:grid;gap:8px}
+.line-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #e7ebe7;border-radius:10px}
+.line-item small{display:block;color:var(--muted);margin-top:3px}
+.line-item button{padding:8px 10px;font-size:12px}
+.done{color:#267347;font-weight:800}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.practice-card{padding:20px 14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">CHRISTMAS PAGEANT 2026 · GRADE 3 · PLAY 3</div>
+  <h1>🎄 Alice's Christmas Carol Practice</h1>
+  <p>The Last Christmas Carol · Love &amp; Encouragement</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>練習設定</h2>
+    <div class="row">
+      <div><label for="scene">選擇場景</label><select id="scene">
+        <option value="all">全部場景（3A → 3B → 3C）</option>
+        <option value="3A">Scene 3A — Nobody Wants to Sing</option>
+        <option value="3B">Scene 3B — A Quiet House</option>
+        <option value="3C">Scene 3C — Everyone Sings Together</option>
+      </select></div>
+      <div><label for="mode">練習模式</label><select id="mode">
+        <option value="alice">Alice Only：手動逐句練習</option>
+        <option value="auto">Auto Play：自動播放，遇到 Alice／ALL 暫停</option>
+        <option value="full">Full Performance：所有台詞都播放</option>
+        <option value="read">Listen &amp; Repeat：逐句聽、逐句練</option>
+      </select></div>
+    </div>
+    <div class="row">
+      <div><label for="voice">英文語音</label><select id="voice"><option value="__default__">自動選擇（裝置預設英文語音）</option></select><div style="display:flex;gap:8px;align-items:center;margin-top:-7px;margin-bottom:10px"><span style="font-size:12px;color:#66736b">若語音清單空白，可重新載入。</span><button type="button" class="secondary" id="refreshVoice" style="padding:6px 10px;font-size:12px">重新載入語音</button></div></div>
+      <div><label for="rate">播放速度</label><select id="rate">
+        <option value="0.75">慢速 0.75×</option><option value="0.9">稍慢 0.9×</option>
+        <option value="1">正常 1.0×</option><option value="1.1">稍快 1.1×</option>
+      </select></div>
+    </div>
+    <p class="mode-note">「Alice Only」會播放其他角色；輪到 Alice 個人台詞或 ALL 全體台詞時會暫停，讓 Alice 自己說。可按「顯示台詞」核對答案。劇本共 3A、3B、3C 三個場景。</p>
+  </section>
+
+  <section class="practice-card">
+    <div class="meta"><span id="position">準備開始</span><span id="counter">0 / 0</span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="scene-tag" id="sceneTitle">The Last Christmas Carol</div>
+    <div class="speaker" id="speaker">選擇場景後開始練習</div>
+    <div class="turn" id="turn">Ready?</div>
+    <div class="line" id="line">按下「開始／繼續」開始練習。</div>
+    <div class="controls">
+      <button class="primary" id="start">▶ 開始／繼續</button>
+      <button class="secondary" id="replay">🔊 重播這句</button>
+      <button class="warm" id="reveal">👀 顯示／隱藏台詞</button>
+      <button class="secondary" id="next">下一句 →</button>
+      <button class="secondary" id="prev">← 上一句</button>
+      <button class="danger" id="stop">■ 停止播放</button>
+    </div>
+    <div class="status" id="status" aria-live="polite">準備好了就按開始。</div>
+    <div class="stage" id="stage" hidden></div>
+  </section>
+
+  <section class="panel">
+    <h2>台詞進度</h2>
+    <p class="mode-note">綠色勾勾代表已標記熟練。點選任一句可直接跳到該句。</p>
+    <div class="row" style="margin:12px 0">
+      <button class="secondary" id="mark">✓ 標記這句已熟練</button>
+      <button class="warm" id="clear">重設熟練紀錄</button>
+    </div>
+    <div class="line-list" id="list"></div>
+  </section>
+  <footer>語音使用裝置內建的英文語音；第一次播放請先按下按鈕。練習紀錄保存在此裝置的瀏覽器中。</footer>
+</main>
+<script>
+const scriptData = [
+{scene:"3A",title:"Nobody Wants to Sing",items:[
+["Knox/Alan","Let us practice before we visit the neighborhood tonight."],
+["Albert/Alex","Where should I stand with my songbook?"],
+["Alice/Amber","Stand beside us because every voice belongs here.",true],
+["Lillian/Candy","I want to sing with you, but I feel nervous."],
+["Kai/Eunice","Don't be nervous, just listen to your heart."],
+["ALL","Let us sing together!",false,true],
+
+["Lillian/Gina","I lost my place and forgot the words."],
+["Knox/Kelly","We need to sing better than that tonight."],
+["Alice/Nora","Let us help our friend find the words.",true],
+["Albert/River","I can point to the words in the first verse."],
+["Kai/Wilson","I can hum the melody to help you start."],
+["ALL","We should help each other!",false,true],
+
+["Knox/Alan","Maybe you should leave this part to us until you can sing it properly."],
+["Lillian/Alex","Now I feel nervous and embarrassed."],
+["Alice/Amber","Kind words would help our friend try again.",true],
+["Albert/Candy","Everyone makes mistakes while they are learning a song."],
+["Kai/Eunice","Don't give up, we want you to sing with us."],
+["ALL","Kind words matter!",false,true],
+
+["Lillian/Gina","I need some time alone because I feel too upset to sing."],
+["Knox/Kelly","I was worried about the song and did not mean to hurt you."],
+["Alice/Nora","We should have helped you feel welcome.",true],
+["Kai/River","We forgot that being kind is more important than singing well."],
+["Albert/Wilson","Our song will not feel right if our friend feels left out."],
+["ALL","Everyone needs encouragement!",false,true],
+
+["Albert/Alan","Will you visit my house when you start caroling?"],
+["Knox/Alex","We will visit you first, but I wish I could help our friend."],
+["Alice/Amber","We must remember our friend so no one feels alone at Christmas.",true],
+["Kai/Candy","Let us check on our friend as soon as we finish our visit."],
+["Lillian/Eunice","I wish singing together did not feel so frightening."],
+["ALL","No one should feel alone!",false,true]
+]},
+{scene:"3B",title:"A Quiet House",items:[
+["Knox/Gina","Our friend's house looks very quiet tonight."],
+["Alice/Kelly","Let us knock and bring our friend some Christmas music.",true],
+["Kai/Nora","We will share the Christmas spirit with him."],
+["Albert/River","I am glad you remembered to visit me!"],
+["Lillian/Wilson","I can hear my friends at the first house."],
+["ALL","Christmas joy is meant to be shared!",false,true],
+
+["Knox/Alan","We came to share some Christmas music with you!"],
+["Alice/Alex","Are you spending Christmas Eve alone?",true],
+["Albert/Amber","I felt lonely while waiting for my family to come home."],
+["Kai/Candy","Nobody should spend Christmas Eve feeling lonely."],
+["Lillian/Eunice","I know how lonely our friend feels."],
+["ALL","A little kindness brings us joy!",false,true],
+
+["Knox/Gina","I wanted our singing to be perfect, but we made mistakes."],
+["Albert/Kelly","Your visit matters more than perfect notes because I feel less alone."],
+["Alice","We left our other friend alone too.",true],
+["Kai/River","We must return immediately to fix our mistake!"],
+["Lillian/Wilson","I wanted to share joy, but I needed help getting started."],
+["ALL","Let us care for everyone!",false,true],
+
+["Albert/Alan","Let us find our friend so nobody is left behind."],
+["Knox/Alex","I am sorry my words made you feel unwelcome."],
+["Alice/Amber","Please come back because friendship matters more than perfect singing.",true],
+["Kai/Candy","Our group does not feel complete without you."],
+["Lillian/Eunice","Do you really want me back, even if I make a mistake?"],
+["ALL","Everyone belongs at Christmas!",false,true],
+
+["Knox/Gina","You are our friend, and I should have encouraged you."],
+["Alice/Kelly","We can take our time and help one another.",true],
+["Albert/Nora","Your voice belongs with ours as we share Christmas joy."],
+["Kai/River","We promise to stand right beside you on every verse."],
+["Lillian/Wilson","Then I would like to come back and try again."],
+["ALL","We are stronger together!",false,true]
+]},
+{scene:"3C",title:"Everyone Sings Together",items:[
+["Knox/Alan","Come stand beside us so we can begin together."],
+["Alice/Alex","You are an important part of our group.",true],
+["Albert/Amber","Being with all of you makes my evening brighter."],
+["Lillian/Candy","And I am glad there is a place for me beside my friends."],
+["Kai/Eunice","We are finally complete and everyone looks happier now."],
+["ALL","Every voice belongs!",false,true],
+
+["Knox/Gina","I thought being a good leader meant making every note perfect."],
+["Alice/Kelly","A good leader also listens when someone needs help.",true],
+["Albert/Nora","A few kind words can give someone the courage to try."],
+["Kai/River","Patience and kindness turn everything into a joyful song."],
+["Lillian/Wilson","I was afraid that making a mistake would spoil everything."],
+["ALL","Encourage each other!",false,true],
+
+["Knox/Alan","Please take your time, and forgive my unkind words."],
+["Alice/Alex","Follow the words with me while we sing beside you.",true],
+["Albert/Amber","Take a breath so we can begin together."],
+["Kai/Candy","Remember, we are right here cheering you on!"],
+["Lillian/Eunice","Now I know I do not have to be perfect to belong."],
+["ALL","We can do it together!",false,true],
+
+["Knox/Gina","I am glad you found the courage to try again!"],
+["Alice/Kelly","A little encouragement helped us find our song again.",true],
+["Albert/Nora","Your kindness brought us joy and brought our group together."],
+["Kai/River","Hearing all of our voices together is the best gift of all."],
+["Lillian/Wilson","Thank you for helping me find my voice."],
+["ALL","No one sings alone!",false,true],
+
+["Knox/Alan","We came to bring joy to our neighbors, and we learned to care for each other."],
+["Alice/Alex","We can encourage someone who is nervous and welcome someone who is alone.",true],
+["Albert/Amber","Christmas love means encouraging others and making sure no one feels alone."],
+["Kai/Candy","When we share kindness, everyone has a reason to sing!"],
+["Lillian/Eunice","I am ready to sing with my friends this Christmas!"],
+["ALL","We sing together!",false,true],
+
+["Knox/Gina","We don't have to be perfect when we sing."],
+["Albert/Kelly","We just have to lift people up."],
+["Alice/Nora","We can make sure everyone belongs.",true],
+["Kai/River","And make sure every friend feels loved."],
+["Lillian/Wilson","This time, I am ready to sing."],
+["ALL","Merry Christmas!",false,true]
+]}
+];
+
+let items=[], index=0, revealed=true, speaking=false;
+const $=id=>document.getElementById(id);
+const progressKey="alice_christmas_carol_mastered_v1";
+let mastered=JSON.parse(localStorage.getItem(progressKey)||"{}");
+function sceneName(s){return `Scene ${s} — ${scriptData.find(x=>x.scene===s)?.title||""}`}
+function loadItems(){
+ const chosen=$("scene").value;
+ items=scriptData.filter(s=>chosen==="all"||s.scene===chosen).flatMap(s=>s.items.map((x,i)=>({scene:s.scene,title:s.title,who:x[0],text:x[1],isAlice:!!x[2],isAll:!!x[3],key:`${s.scene}-${s.items.indexOf(x)}`})));
+ index=0; revealed=true; render(); renderList();
+}
+function current(){return items[index]}
+function render(){
+ if(!items.length)return;
+ const x=current();
+ $("position").textContent=sceneName(x.scene);
+ $("counter").textContent=`${index+1} / ${items.length}`;
+ $("bar").style.width=`${(index+1)/items.length*100}%`;
+ $("sceneTitle").textContent=`Scene ${x.scene} — ${x.title}`;
+ $("speaker").textContent=x.who==="ALL"?"ALL · 全體一起說":x.isAlice?`${x.who} · Alice 個人台詞`:x.who;
+ $("turn").textContent=x.isAll?"🎄 Everyone's Turn!":x.isAlice?"🌟 Alice's Turn!":"聆聽其他角色";
+ $("turn").className="turn"+(x.isAll?" all-badge":"");
+ $("line").textContent=revealed?x.text:"••••••••••••••••••••••••••••";
+ $("stage").hidden=true;
+ $("status").textContent=x.isAlice?"輪到 Alice 說台詞。":x.isAll?"全體一起說，Alice 也要參與！":"準備播放角色台詞。";
+ $("prev").disabled=index===0; $("next").disabled=index===items.length-1;
+ $("mark").textContent=mastered[x.key]?"✓ 已標記熟練":"✓ 標記這句已熟練";
+}
+function renderList(){
+ const root=$("list");root.innerHTML="";
+ const groups=["3A","3B","3C"];
+ groups.forEach(sc=>{
+  const data=items.map((x,i)=>({...x,globalIndex:i})).filter(x=>x.scene===sc);
+  if(!data.length)return;
+  const h=document.createElement("h3");h.textContent=sceneName(sc);h.style.cssText="font-size:15px;color:#174b3a;margin:14px 0 2px";root.appendChild(h);
+  data.forEach(x=>{
+   const d=document.createElement("div");d.className="line-item";
+   const left=document.createElement("div");
+   left.innerHTML=`<strong>${x.who==="ALL"?"ALL 全體":x.isAlice?"Alice":x.who}</strong><small>${x.text}</small>`;
+   const b=document.createElement("button");b.className="secondary";b.textContent=mastered[x.key]?"✓ 熟練":"練習";
+   b.onclick=()=>{index=x.globalIndex;revealed=true;render();window.scrollTo({top:0,behavior:"smooth"});};
+   d.append(left,b);root.appendChild(d);
+  });
+ });
+}
+function availableVoices(){
+ return ("speechSynthesis" in window) ? speechSynthesis.getVoices() : [];
+}
+function getVoice(){
+ const list=availableVoices();
+ const selected=$("voice").value;
+ if(selected && selected!=="__default__"){
+  const chosen=list.find(v=>v.name===selected);
+  if(chosen)return chosen;
+ }
+ return list.find(v=>/^en-GB/i.test(v.lang))||list.find(v=>/^en/i.test(v.lang))||null;
+}
+function refreshVoices(){
+ if(!("speechSynthesis" in window))return;
+ const voices=availableVoices();
+ const sel=$("voice");
+ const previous=sel.value;
+ sel.innerHTML="";
+ const fallback=document.createElement("option");
+ fallback.value="__default__";
+ fallback.textContent="自動選擇（裝置預設英文語音）";
+ sel.appendChild(fallback);
+ const english=voices.filter(v=>/^en/i.test(v.lang));
+ english.forEach(v=>{
+  const o=document.createElement("option");
+  o.value=v.name;
+  o.textContent=`${v.name} (${v.lang})`;
+  sel.appendChild(o);
+ });
+ const preferred=english.find(v=>/^en-GB/i.test(v.lang));
+ if(previous && [...sel.options].some(o=>o.value===previous))sel.value=previous;
+ else if(preferred)sel.value=preferred.name;
+ else sel.value="__default__";
+ return english.length;
+}
+function waitForVoices(timeout=2500){
+ return new Promise(resolve=>{
+  if(!("speechSynthesis" in window)){resolve([]);return;}
+  let finished=false;
+  const done=()=>{
+   if(finished)return;
+   finished=true;
+   clearInterval(timer);
+   resolve(availableVoices());
+  };
+  const timer=setInterval(()=>{
+   const v=availableVoices();
+   if(v.length)done();
+  },200);
+  speechSynthesis.onvoiceschanged=()=>{
+   refreshVoices();
+   if(availableVoices().length)done();
+  };
+  setTimeout(done,timeout);
+  const immediate=availableVoices();
+  if(immediate.length)done();
+ });
+}
+function speakText(text,onEnd){
+ if(!("speechSynthesis" in window)){
+  $("status").textContent="此瀏覽器不支援語音播放，請使用 iPhone 的 Safari 開啟。";
+  return;
+ }
+ waitForVoices().then(()=>{
+  const u=new SpeechSynthesisUtterance(text);
+  const v=getVoice();
+  if(v){u.voice=v;u.lang=v.lang;}
+  else{u.lang="en-GB";}
+  u.rate=parseFloat($("rate").value);u.pitch=1;
+  u.onstart=()=>{$("status").textContent="正在播放…";speaking=true;};
+  u.onend=()=>{speaking=false;if(onEnd)onEnd();else $("status").textContent="播放完成。";};
+  u.onerror=(event)=>{
+   speaking=false;
+   $("status").textContent="語音播放失敗。請確認裝置已啟用英文語音，或改用 Safari 再試。";
+   if(onEnd)onEnd(event);
+  };
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+ });
+}
+function say(text){speakText(text);}
+function aliceTurn(x){return x.isAlice||x.isAll}
+let autoRunning=false;
+function pauseForAlice(x){
+ autoRunning=false;
+ revealed=false;render();
+ $("status").textContent=x.isAll
+  ?"🎄 全體一起說！請 Alice 跟大家唸完，再按「下一句」繼續。"
+  :"🌟 輪到 Alice！請自己說出這句台詞，再按「下一句」繼續。";
+}
+function playCurrent(){
+ const x=current();if(!x)return;
+ const mode=$("mode").value;
+ if((mode==="alice"||mode==="auto")&&aliceTurn(x)){
+  pauseForAlice(x);return;
+ }
+ revealed=true;render();
+ if(mode==="auto") sayAuto(x.text);
+ else say(x.text);
+}
+function sayAuto(text){
+ speakText(text,()=>{
+  if(!autoRunning)return;
+  if(index<items.length-1){
+   index++;revealed=true;render();playCurrent();
+  }else{
+   autoRunning=false;
+   $("status").textContent="🎉 全部台詞播放完成！";
+  }
+ });
+}
+function stop(){if("speechSynthesis"in window)speechSynthesis.cancel();speaking=false;autoRunning=false;$("status").textContent="已停止。";}
+function next(){
+ stop();
+ if(index<items.length-1){
+  index++;revealed=true;render();
+  if($("mode").value==="auto"){autoRunning=true;playCurrent();}
+  else if($("mode").value!=="read")playCurrent();
+ }else{$("status").textContent="🎉 這個練習範圍完成了！";}
+}
+function voicesReady(){
+ const voices=speechSynthesis.getVoices();const sel=$("voice");const previous=sel.value;sel.innerHTML="";
+ const preferred=voices.filter(v=>/^en/i.test(v.lang));
+ (preferred.length?preferred:voices).forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=`${v.name} (${v.lang})`;sel.appendChild(o);});
+ const gb=preferred.find(v=>/^en-GB/i.test(v.lang));if(gb)sel.value=gb.name;else if(previous)sel.value=previous;
+}
+$("refreshVoice").onclick=async()=>{
+ $("status").textContent="正在重新載入裝置語音…";
+ const voices=await waitForVoices(4000);
+ const count=refreshVoices();
+ $("status").textContent=count?`已載入 ${count} 種英文語音。`:"裝置目前尚未提供可選語音，播放時仍會嘗試使用英文預設語音。";
+};
+$("scene").onchange=loadItems;
+$("mode").onchange=()=>{
+ stop();
+ const m=$("mode").value;
+ $("status").textContent=m==="read"?"逐句聽讀：請按重播，自己控制下一句。":
+  m==="auto"?"自動播放其他角色；遇到 Alice 個人台詞或 ALL 時會自動暫停。":
+  "按開始即可進行練習。";
+};
+$("start").onclick=()=>{
+ if($("mode").value==="auto"){autoRunning=true;}
+ playCurrent();
+};
+$("replay").onclick=()=>{const x=current();if(x){revealed=true;render();say(x.text);}};
+$("reveal").onclick=()=>{revealed=!revealed;render();};
+$("next").onclick=next;
+$("prev").onclick=()=>{stop();index=Math.max(0,index-1);revealed=true;render();};
+$("stop").onclick=stop;
+$("mark").onclick=()=>{const x=current();mastered[x.key]=!mastered[x.key];localStorage.setItem(progressKey,JSON.stringify(mastered));render();renderList();};
+$("clear").onclick=()=>{if(confirm("確定要清除所有熟練紀錄嗎？")){mastered={};localStorage.setItem(progressKey,"{}");render();renderList();}};
+if("speechSynthesis"in window){
+ refreshVoices();
+ // iOS Safari may populate its voice list only after the page has loaded or the first user interaction.
+ setTimeout(refreshVoices,500);
+ setTimeout(refreshVoices,1500);
+ $("voice").addEventListener("focus",refreshVoices);
+} else {
+ $("voice").innerHTML='<option value="__default__">此瀏覽器不支援語音清單</option>';
+}
+loadItems();
+</script>
+</body>
+</html>
